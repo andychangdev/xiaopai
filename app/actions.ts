@@ -3,6 +3,8 @@
 // Every mutation. These are POST endpoints that anything reaching the app can
 // call, so each one checks its input with the same rules the UI uses.
 
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { and, asc, count, eq, gt, gte, inArray, lt, lte, max, ne, or } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { today } from '@/lib/clock'
@@ -754,5 +756,29 @@ export async function removeTemplate(id: number): Promise<ActionResult> {
   checkId(id)
   getDb().delete(shiftTemplates).where(eq(shiftTemplates.id, id)).run()
   settingsChanged()
+  return {}
+}
+
+// The Dock icon's own script, so both check and update the same way
+const LAUNCHER = 'scripts/launcher/run'
+
+/** Whether GitHub has a newer version, in the order of the script's exit codes. */
+export async function checkForUpdate(): Promise<'newer' | 'current' | 'offline' | 'edited'> {
+  const [code] = await once(spawn(LAUNCHER, ['--check'], { stdio: 'ignore' }), 'close')
+  return (['newer', 'current', 'offline', 'edited'] as const)[code as number] ?? 'offline'
+}
+
+/** Starts the update, which stops this server and opens the app again when it's done. */
+export async function updateApp(): Promise<ActionResult> {
+  if (process.env.NODE_ENV !== 'production') {
+    return { error: 'This is the development server. Stop it, then run npm run latest.' }
+  }
+  // Detached, to outlive this server. Not this server's environment: under its
+  // NODE_ENV, npm ci would skip the packages the build needs.
+  const { HOME, USER, PATH, SSH_AUTH_SOCK } = process.env
+  const env = { HOME, USER, PATH, SSH_AUTH_SOCK } as unknown as NodeJS.ProcessEnv
+  const update = spawn(LAUNCHER, ['--update'], { detached: true, stdio: 'ignore', env })
+  await once(update, 'spawn')
+  update.unref()
   return {}
 }

@@ -320,7 +320,7 @@ app/
   share/[week]/page.tsx      Share roster: the plain-text roster + Copy
   history/page.tsx           every week, newest first
   staff/page.tsx             people, availability, booked leave
-  settings/page.tsx          business name, trading hours, templates, backup
+  settings/page.tsx          business name, trading hours, templates, backup, updates
   settings/backup/route.ts   GET: the JSON export as a download
   actions.ts                 every mutation
   globals.css                theme tokens and the grid (§7)
@@ -694,6 +694,12 @@ scripts/launcher/
 
 "Is it up" asks for `/icon.png` rather than a page, since pages read the
 database.
+
+**Check for updates** in Settings runs the same script: `run --check` answers
+with its exit code, and `run --update` does step 1's update without asking
+again. The update is detached, as it stops the server that started it, and gets
+a clean environment, as `npm ci` under the server's `NODE_ENV=production` would
+skip the packages the build needs.
 
 ### Roster.app
 

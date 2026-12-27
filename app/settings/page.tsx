@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { BusinessName } from '@/components/BusinessName'
+import { CheckForUpdates } from '@/components/CheckForUpdates'
 import { HolidaysTable } from '@/components/HolidaysTable'
 import { PageHead, Section } from '@/components/Page'
 import { PayRateFields } from '@/components/PayRateFields'
@@ -63,6 +64,9 @@ export default function SettingsPage() {
           <a href="/settings/backup" download className="btn">
             Export backup
           </a>
+        </Section>
+        <Section id="updates" title="Updates" note="Get the latest version of this app.">
+          <CheckForUpdates />
         </Section>
       </div>
     </div>

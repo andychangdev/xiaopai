@@ -27,7 +27,8 @@ they don't sync.
 ## Getting the latest code
 
 Click the Dock icon. If GitHub has newer code, it offers to update, which
-takes about a minute, or to open the version you have. It doesn't update a
+takes about a minute, or to open the version you have. **Check for updates**
+on the Settings page does the same without leaving the app. Neither updates a
 laptop with edits or commits of its own. By hand, it's:
 
 ```bash

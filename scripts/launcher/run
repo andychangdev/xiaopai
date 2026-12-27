@@ -5,6 +5,8 @@
 # It only builds when you accept an update: after changing code yourself, run
 # `npm run build` (see README), and the next click swaps the running server for
 # one on the new build.
+# Settings' Check for updates runs it too: --check only answers, as newer()
+# does, and --update updates without asking, as Settings already has.
 # Roster.app runs this file where it is, so it finds the project from here.
 
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -29,7 +31,7 @@ ask() {
 
 # 0 when GitHub has commits this laptop doesn't, 1 when it has none, 2 when it
 # can't be reached, and 3 with edits or commits of this laptop's own, so an
-# update never gets in the way of work here.
+# update never gets in the way of work here. app/actions.ts reads these.
 newer() {
   [ -z "$(git status --porcelain --untracked-files=no)" ] || return 3
   git fetch -q </dev/null >/dev/null 2>&1 &
@@ -68,10 +70,17 @@ cd "$APP_DIR" || fail "Roster didn’t start" "It couldn’t open $APP_DIR."
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
 
+if [ "$1" = --check ]; then
+  [ -f .setup-unfinished ] || newer
+  exit
+fi
+
 updating && fail "Roster is updating" "It opens by itself when it’s done, in about a minute."
 
 # setup.sh leaves this file until it finishes
-if [ -f .setup-unfinished ]; then
+if [ "$1" = --update ]; then
+  update pull_and_setup
+elif [ -f .setup-unfinished ]; then
   ask "The last update didn’t finish" "Roster may not open until it does. This needs the internet and takes about a minute." "Try again" "Open anyway" &&
     update scripts/setup.sh
 elif newer; then
