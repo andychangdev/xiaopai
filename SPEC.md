@@ -54,9 +54,10 @@ Used to prefill a shift. Times stay editable afterwards. The three real ones:
 | Full day | 10:00–18:00 | 8 |
 | Shopping night | 10:00–21:00 | 11 |
 
-**Settings** — `business_name`, `saturday_rate`, `sunday_rate`,
-`holiday_rate`, plus `open` and `close` per weekday
-The name heads every page and the roster text. Trading hours are currently
+**Settings** — `business_name`, `theme_colour?`, `saturday_rate`,
+`sunday_rate`, `holiday_rate`, plus `open` and `close` per weekday
+The name heads every page and the roster text. With no theme colour the app is
+its own green. Trading hours are currently
 10:00–18:00, Thursday to 21:00. Trading hours print on the sheet and
 nothing else. The three rates are percentages of each person's hourly rate,
 100 until set, and only feed the cost estimate. **Settings holds no closed
@@ -257,9 +258,14 @@ behind links, each cancellable. Clicking a booking still to come opens it in
 the panel, to change its days or reason, or cancel it; shifts on days it
 adds are asked about as when booking. On a phone it's a list, soonest first. Leave is booked there or in the person's panel, and
 the roster can't book any. Settings holds the business
-name, trading hours per weekday — opens, closes — the shift templates, the Saturday, Sunday and public holiday
+name, the theme colour, trading hours per weekday — opens, closes — the shift templates, the Saturday, Sunday and public holiday
 rates, and the public holidays: date and an optional name, each editable in place, past ones greyed. It also exports a backup and checks for a
 new version of the app. Nothing week-specific.
+
+The **theme colour** is one of seven to pick from, or any other. Buttons take it
+as it is, and the lighter and darker shades around them, like highlights and the
+Insights header, follow it. The page changes as you pick. Red and amber aren't
+among the seven, since warnings use them whatever the theme.
 
 ### Insights
 

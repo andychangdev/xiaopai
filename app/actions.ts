@@ -47,7 +47,7 @@ import { leaveOn, onLeaveError, overlapError, parseLeave } from '@/lib/roster/le
 import { markNaError } from '@/lib/roster/notAvailable'
 import { NOTHING_TO_PUBLISH, nothingToPublish, snapshotOf } from '@/lib/roster/publish'
 import { nothingToRevert, planRevert, revertReport } from '@/lib/roster/revert'
-import { DEFAULT_BUSINESS_NAME, NEW_TEMPLATE, tradingHoursError } from '@/lib/roster/settings'
+import { DEFAULT_BUSINESS_NAME, NEW_TEMPLATE, parseThemeColour, tradingHoursError } from '@/lib/roster/settings'
 import {
   EVERY_DAY,
   HOURS_INVALID,
@@ -74,7 +74,7 @@ const gridChanged = () => {
   revalidatePath('/history')
 }
 
-// Settings reach every page (the sidebar's name, the grid's footer, the
+// Settings reach every page (the sidebar's name, the colours, the grid's footer, the
 // popover's templates) as well as the Settings page itself
 const settingsChanged = () => revalidatePath('/', 'layout')
 
@@ -632,6 +632,19 @@ export async function setBusinessName(name: string): Promise<ActionResult> {
     .insert(settings)
     .values({ id: 1, businessName })
     .onConflictDoUpdate({ target: settings.id, set: { businessName } })
+    .run()
+  settingsChanged()
+  return {}
+}
+
+/** The colour every page's buttons and highlights take. */
+export async function setThemeColour(colour: string): Promise<ActionResult> {
+  const themeColour = parseThemeColour(text(colour))
+  if (themeColour === undefined) throw new Error("Expected a colour, like '#109663'")
+  getDb()
+    .insert(settings)
+    .values({ id: 1, businessName: DEFAULT_BUSINESS_NAME, themeColour })
+    .onConflictDoUpdate({ target: settings.id, set: { themeColour } })
     .run()
   settingsChanged()
   return {}

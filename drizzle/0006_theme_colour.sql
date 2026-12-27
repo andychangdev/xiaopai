@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `theme_colour` text;

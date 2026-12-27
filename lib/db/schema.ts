@@ -34,6 +34,7 @@ export const settings = sqliteTable('settings', {
   saturdayRate: integer().notNull().default(100),
   sundayRate: integer().notNull().default(100),
   holidayRate: integer().notNull().default(100),
+  themeColour: text(), // '#rrggbb', or null for the app's own green
 })
 
 // Dated, so a week finds its own. Only the cost estimate reads them.

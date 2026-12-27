@@ -258,6 +258,11 @@ export function payRates(): Omit<PayRates, 'holidays'> {
   return rates ?? { ...DEFAULT_PAY_RATES }
 }
 
+/** The colour picked in Settings, or null for the app's own green. */
+export function themeColour(): string | null {
+  return getDb().select({ colour: settings.themeColour }).from(settings).get()?.colour ?? null
+}
+
 /** The pay rates, with the public holidays between two dates, or in a week named by its Monday. */
 export function payRatesFor(from: IsoDate, to = addDays(from, 6)): PayRates {
   const during = getDb()

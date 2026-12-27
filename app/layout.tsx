@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next'
+import type { CSSProperties } from 'react'
 import { Archivo, IBM_Plex_Mono } from 'next/font/google'
 import { MotionSettings } from '@/components/MotionSettings'
 import { Sidebar } from '@/components/Sidebar'
-import { businessName } from '@/lib/db/queries'
+import { businessName, themeColour } from '@/lib/db/queries'
 import { initialOf } from '@/lib/roster/staff'
 import './globals.css'
 
@@ -27,8 +28,14 @@ export function generateMetadata(): Metadata {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const name = businessName()
+  const colour = themeColour()
   return (
-    <html lang="en-AU" className={`${archivo.variable} ${plexMono.variable}`}>
+    <html
+      lang="en-AU"
+      className={`${archivo.variable} ${plexMono.variable}`}
+      // globals.css works the rest of the palette out from it
+      style={colour ? ({ '--theme': colour } as CSSProperties) : undefined}
+    >
       <body>
         <MotionSettings>
           <div className="sm:grid sm:grid-cols-[72px_minmax(0,1fr)]">

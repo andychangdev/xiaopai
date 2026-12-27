@@ -237,6 +237,7 @@ shiftTemplates = sqliteTable('shift_templates', {
 settings = sqliteTable('settings', {       // one row, id 1
   id:           integer().primaryKey(),
   businessName: text().notNull(),
+  themeColour:  text(),                             // '#rrggbb', null for the app's own green
   saturdayRate: integer().notNull().default(100),   // % of each person's hourly rate
   sundayRate:   integer().notNull().default(100),
   holidayRate:  integer().notNull().default(100),
@@ -322,7 +323,7 @@ app/
   insights/page.tsx          what someone is paid between two dates
   history/page.tsx           every week, newest first
   staff/page.tsx             people, availability, booked leave
-  settings/page.tsx          business name, trading hours, templates, backup, updates
+  settings/page.tsx          business name, theme colour, trading hours, templates, backup, updates
   settings/backup/route.ts   GET: the JSON export as a download
   actions.ts                 every mutation
   globals.css                theme tokens and the grid (§7)
@@ -349,7 +350,7 @@ lib/
     weekMenu.ts              the roster's menu of nearby weeks
     undo.ts                  undo steps and when one still applies
     staff.ts                 grid rows, the manual order, Staff page input
-    settings.ts              business name, trading hours, new templates
+    settings.ts              business name, theme colour, trading hours, new templates
     backup.ts                the JSON export file
     types.ts                 Snapshot
   db/
@@ -570,6 +571,14 @@ Then `bg-surface`, `border-line`, `text-accent-deep` just work. Don't scatter
 `bg-[#007a4d]` through the components. Accent, warn and crit are bright, for
 fills and lines; each `-deep` is the same hue dark enough to read as text.
 The app is always light (`color-scheme: light`), whatever the system setting.
+
+**A theme colour replaces the jade.** `app/layout.tsx` puts the one picked in
+Settings on `<html>` as `--theme`, and a rule in `globals.css` works every jade
+token out from it with `oklch(from var(--theme) …)`: the same hue, at about the
+lightness the jade token has, so text that reads in green reads in any colour.
+With none picked there's no `--theme` and the tokens above stand. So a new
+jade token needs a line in that rule too, and nothing else may hard-code green.
+The warn and crit tokens don't change.
 
 Fonts are Archivo and IBM Plex Mono through `next/font/google`, wired into
 `--font-sans` and `--font-mono`. The few controls every page shares are

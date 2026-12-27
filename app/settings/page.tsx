@@ -5,9 +5,11 @@ import { HolidaysTable } from '@/components/HolidaysTable'
 import { PageHead, Section } from '@/components/Page'
 import { PayRateFields } from '@/components/PayRateFields'
 import { Templates } from '@/components/Templates'
+import { ThemeColour } from '@/components/ThemeColour'
 import { TradingHours } from '@/components/TradingHours'
 import { today } from '@/lib/clock'
-import { businessName, holidayList, payRates, templateList, tradingHoursWeek } from '@/lib/db/queries'
+import { businessName, holidayList, payRates, templateList, themeColour, tradingHoursWeek } from '@/lib/db/queries'
+import { DEFAULT_THEME_COLOUR } from '@/lib/roster/settings'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,6 +26,9 @@ export default function SettingsPage() {
       <div className="@container rounded-card border border-line bg-surface">
         <Section id="business" title="Business name" note="Shown on every page and the shared roster.">
           <BusinessName name={businessName()} />
+        </Section>
+        <Section id="theme-colour" title="Theme colour" note="For buttons, highlights and the Insights header. The lighter and darker shades follow it.">
+          <ThemeColour saved={themeColour() ?? DEFAULT_THEME_COLOUR} />
         </Section>
         <Section
           id="trading-hours"

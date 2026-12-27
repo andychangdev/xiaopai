@@ -1,5 +1,5 @@
-// Rules for the Settings page: the business's name, the trading hours for
-// each weekday, the line under the grid that sums them up, where a new shift
+// Rules for the Settings page: the business's name, its theme colour, the
+// trading hours for each weekday, the line under the grid that sums them up, where a new shift
 // template starts, and the day the templates are drawn against. Trading hours
 // only ever show; nothing else depends on them.
 
@@ -8,6 +8,28 @@ import { formatRange, formatTime, timesError, type Minutes } from './time'
 
 /** What the app calls the business until Settings names it. */
 export const DEFAULT_BUSINESS_NAME = 'Your restaurant'
+
+/**
+ * The colours Settings offers, the app's own green first. No red or amber,
+ * which are the roster's warnings.
+ */
+export const THEME_COLOURS = [
+  { name: 'Green', colour: '#109663' },
+  { name: 'Teal', colour: '#0e8494' },
+  { name: 'Blue', colour: '#2f6bd8' },
+  { name: 'Purple', colour: '#7650c4' },
+  { name: 'Plum', colour: '#a5367c' },
+  { name: 'Brown', colour: '#8a5a3c' },
+  { name: 'Slate', colour: '#4d5b6b' },
+]
+export const DEFAULT_THEME_COLOUR = THEME_COLOURS[0].colour
+
+/** '#2f6bd8', from a colour in either case. The app's own green is null, and anything else undefined. */
+export function parseThemeColour(input: string): string | null | undefined {
+  const colour = input.toLowerCase()
+  if (!/^#[0-9a-f]{6}$/.test(colour)) return undefined
+  return colour === DEFAULT_THEME_COLOUR ? null : colour
+}
 
 export type TradingDay = { open: Minutes; close: Minutes }
 

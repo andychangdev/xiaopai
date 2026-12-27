@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_THEME_COLOUR,
   DEFAULT_TRADING_HOURS,
+  THEME_COLOURS,
   openMinutes,
+  parseThemeColour,
   placeOnScale,
   templateScale,
   tradingHoursError,
@@ -13,6 +16,24 @@ import {
 
 const day = (open: number, close: number): TradingDay => ({ open, close })
 const everyDay = (open: number, close: number) => Array.from({ length: 7 }, () => day(open, close))
+
+describe('parseThemeColour', () => {
+  it('takes any colour in full, in either case', () => {
+    expect(parseThemeColour('#2F6BD8')).toBe('#2f6bd8')
+    expect(THEME_COLOURS.slice(1).map((c) => parseThemeColour(c.colour))).toEqual(THEME_COLOURS.slice(1).map((c) => c.colour))
+  })
+
+  it("is null for the app's own green, so it goes back to the usual palette", () => {
+    expect(parseThemeColour(DEFAULT_THEME_COLOUR)).toBeNull()
+    expect(parseThemeColour(DEFAULT_THEME_COLOUR.toUpperCase())).toBeNull()
+  })
+
+  it('refuses anything else, which would end up in the page as CSS', () => {
+    for (const input of ['', 'red', '#fff', '2f6bd8', '#2f6bd8;color:red', '#2f6bdg', ' #2f6bd8']) {
+      expect(parseThemeColour(input)).toBeUndefined()
+    }
+  })
+})
 
 describe('DEFAULT_TRADING_HOURS', () => {
   it('is 10:00–18:00, and to 21:00 on Thursday for shopping night', () => {
