@@ -1,9 +1,9 @@
 // The week's cost, as an estimate: each person's hours at their hourly rate,
-// raised on weekends and public holidays by the percentages in Settings. No
-// other penalty rates, and nothing else payroll would work out, since payroll
-// is out of scope. Worked out from the shifts every time, like hours. A rate
-// is whole cents (2850 = $28.50), and a cost is whole dollars, as exact as an
-// estimate needs.
+// raised on Saturdays, Sundays and public holidays by the percentages in
+// Settings. No other penalty rates, and nothing else payroll would work out,
+// since payroll is out of scope. Worked out from the shifts every time, like
+// hours. A rate is whole cents (2850 = $28.50), and a cost is whole dollars,
+// as exact as an estimate needs.
 
 import { dayName, fullDate, parseIsoDate, weekdayIndex, type IsoDate } from './dates'
 import { hoursFor } from './hours'
@@ -17,8 +17,11 @@ export type Percent = number
 
 export type Holiday = { date: IsoDate; name: string | null }
 
-/** The weekend and public holiday rates, each a percentage of someone's hourly rate, and the public holidays. */
-export type PayRates = { weekend: Percent; holiday: Percent; holidays: Holiday[] }
+/** The days with a rate of their own in Settings. */
+export type RateDay = 'saturday' | 'sunday' | 'holiday'
+
+/** Each of those rates, a percentage of someone's hourly rate, and the public holidays. */
+export type PayRates = Record<RateDay, Percent> & { holidays: Holiday[] }
 
 type Priced = { id: number; name: string; hourlyRate: Cents | null }
 
@@ -48,14 +51,14 @@ export function formatDollars(dollars: number): string {
   return `$${String(dollars).replace(/\B(?=(\d{3})+$)/g, ',')}`
 }
 
-/** Until Settings says otherwise, a weekend or holiday costs the same as any other day. */
-export const DEFAULT_PAY_RATES = { weekend: 100, holiday: 100 }
+/** Until Settings says otherwise, every day costs the same. */
+export const DEFAULT_PAY_RATES: Record<RateDay, Percent> = { saturday: 100, sunday: 100, holiday: 100 }
 
 export const MAX_PAY_RATE = 500
-export const PAY_RATE_INVALID = `A weekend or holiday rate is a whole percentage from 100 to ${MAX_PAY_RATE}, like 125.`
+export const PAY_RATE_INVALID = `A Saturday, Sunday or holiday rate is a whole percentage from 100 to ${MAX_PAY_RATE}, like 125.`
 
 /**
- * A weekend or holiday rate: a whole percentage from 100 to 500, '%'
+ * A Saturday, Sunday or holiday rate: a whole percentage from 100 to 500, '%'
  * optional. Blank is 100, the usual rate. Null for anything else.
  */
 export function parsePayRate(input: string): Percent | null {
@@ -82,8 +85,6 @@ export function holidayTakenError(date: IsoDate): string {
   return `${holidayDate(date)} is already a public holiday.`
 }
 
-const isWeekend = (date: IsoDate) => weekdayIndex(date) >= 5
-
 /**
  * What an hour on this date costs, as a percentage of someone's rate: the
  * highest that applies, so a public holiday on a Sunday costs whichever of
@@ -91,7 +92,8 @@ const isWeekend = (date: IsoDate) => weekdayIndex(date) >= 5
  */
 export function rateOn(date: IsoDate, rates: PayRates): Percent {
   const holiday = rates.holidays.some((h) => h.date === date)
-  return Math.max(holiday ? rates.holiday : 100, isWeekend(date) ? rates.weekend : 100)
+  const weekday = weekdayIndex(date)
+  return Math.max(holiday ? rates.holiday : 100, weekday === 5 ? rates.saturday : weekday === 6 ? rates.sunday : 100)
 }
 
 /** What one person's week costs at their rate, to the nearest dollar. Null for someone with no rate. */

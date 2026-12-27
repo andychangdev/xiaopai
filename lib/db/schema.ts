@@ -31,7 +31,8 @@ export const settings = sqliteTable('settings', {
   id: integer().primaryKey(),
   businessName: text().notNull(),
   // Percentages of each person's hourly rate, for the cost estimate
-  weekendRate: integer().notNull().default(100),
+  saturdayRate: integer().notNull().default(100),
+  sundayRate: integer().notNull().default(100),
   holidayRate: integer().notNull().default(100),
 })
 

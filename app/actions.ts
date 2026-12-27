@@ -40,6 +40,7 @@ import {
   parseHoliday,
   parseHourlyRate,
   parsePayRate,
+  type RateDay,
 } from '@/lib/roster/cost'
 import { isInWeek, isMonday, type IsoDate } from '@/lib/roster/dates'
 import { leaveOn, onLeaveError, overlapError, parseLeave } from '@/lib/roster/leave'
@@ -636,12 +637,15 @@ export async function setBusinessName(name: string): Promise<ActionResult> {
   return {}
 }
 
-/** The weekend or public holiday rate, a percentage of each person's hourly rate. */
-export async function setPayRate(day: 'weekend' | 'holiday', input: string): Promise<ActionResult> {
-  if (day !== 'weekend' && day !== 'holiday') throw new Error("Expected 'weekend' or 'holiday'")
+/** The Saturday, Sunday or public holiday rate, a percentage of each person's hourly rate. */
+export async function setPayRate(day: RateDay, input: string): Promise<ActionResult> {
+  if (day !== 'saturday' && day !== 'sunday' && day !== 'holiday') {
+    throw new Error("Expected 'saturday', 'sunday' or 'holiday'")
+  }
   const rate = parsePayRate(text(input))
   if (rate === null) return { error: PAY_RATE_INVALID }
-  const set = day === 'weekend' ? { weekendRate: rate } : { holidayRate: rate }
+  const set =
+    day === 'saturday' ? { saturdayRate: rate } : day === 'sunday' ? { sundayRate: rate } : { holidayRate: rate }
   getDb()
     .insert(settings)
     .values({ id: 1, businessName: DEFAULT_BUSINESS_NAME, ...set })

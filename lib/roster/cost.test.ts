@@ -25,7 +25,7 @@ const h = (hours: number) => hours * 60
 
 const person = (id: number, name: string, hourlyRate: number | null) => ({ id, name, hourlyRate })
 
-const FLAT: PayRates = { weekend: 100, holiday: 100, holidays: [] }
+const FLAT: PayRates = { saturday: 100, sunday: 100, holiday: 100, holidays: [] }
 
 const rates = (over: Partial<PayRates>): PayRates => ({ ...FLAT, ...over })
 
@@ -123,15 +123,15 @@ describe('holidayDate', () => {
 })
 
 describe('rateOn', () => {
-  const set = rates({ weekend: 125, holiday: 225, holidays: [{ date: '2026-10-07', name: null }] })
+  const set = rates({ saturday: 125, sunday: 175, holiday: 225, holidays: [{ date: '2026-10-07', name: null }] })
 
   it("is the person's own rate on a weekday", () => {
     expect(rateOn(MON, set)).toBe(100)
   })
 
-  it('is the weekend rate on Saturday and Sunday', () => {
+  it('is its own rate on Saturday, and on Sunday', () => {
     expect(rateOn(SAT, set)).toBe(125)
-    expect(rateOn(SUN, set)).toBe(125)
+    expect(rateOn(SUN, set)).toBe(175)
   })
 
   it('is the holiday rate on a public holiday', () => {
@@ -139,8 +139,9 @@ describe('rateOn', () => {
   })
 
   it('is the higher of the two on a public holiday at the weekend', () => {
-    expect(rateOn(SUN, rates({ weekend: 150, holiday: 225, holidays: [{ date: SUN, name: null }] }))).toBe(225)
-    expect(rateOn(SUN, rates({ weekend: 150, holiday: 100, holidays: [{ date: SUN, name: null }] }))).toBe(150)
+    const set = rates({ saturday: 125, sunday: 175, holiday: 150, holidays: [SAT, SUN].map((date) => ({ date, name: null })) })
+    expect(rateOn(SAT, set)).toBe(150)
+    expect(rateOn(SUN, set)).toBe(175)
   })
 })
 
@@ -155,9 +156,10 @@ describe('costFor', () => {
     expect(costFor(7, [shift(7, 600, 1080), shift(8, 600, 1080)], 3000, FLAT)).toBe(240)
   })
 
-  it('raises weekend hours by the weekend rate', () => {
-    // 8h Mon at $30 = $240, 8h Sat at 125% = $300
-    expect(costFor(7, [shift(7, 600, 1080), shift(7, 600, 1080, SAT)], 3000, rates({ weekend: 125 }))).toBe(540)
+  it('raises Saturday and Sunday hours by their own rates', () => {
+    const shifts = [shift(7, 600, 1080), shift(7, 600, 1080, SAT), shift(7, 600, 1080, SUN)]
+    // 8h Mon at $30 = $240, 8h Sat at 125% = $300, 8h Sun at 175% = $420
+    expect(costFor(7, shifts, 3000, rates({ saturday: 125, sunday: 175 }))).toBe(960)
   })
 
   it('raises public holiday hours by the holiday rate', () => {
@@ -168,7 +170,7 @@ describe('costFor', () => {
 
   it('costs each day at its own rate', () => {
     const shifts = [shift(1, 600, 1080), shift(1, 600, 1080, SAT), shift(1, 600, 1080, '2026-10-07')]
-    const set = rates({ weekend: 150, holiday: 250, holidays: [{ date: '2026-10-07', name: null }] })
+    const set = rates({ saturday: 150, holiday: 250, holidays: [{ date: '2026-10-07', name: null }] })
     // 8h × $20 at 100%, 150% and 250% = $160 + $240 + $400
     expect(costFor(1, shifts, 2000, set)).toBe(800)
   })
@@ -207,7 +209,7 @@ describe('weekCost', () => {
   it('costs weekends and holidays at their rates', () => {
     const staff = [person(1, 'John Reyes', 2000), person(2, 'Lisa Chen', 2000)]
     const shifts = [shift(1, 600, 1080, SAT), shift(2, 600, 1080, '2026-10-07')]
-    const set = rates({ weekend: 150, holiday: 250, holidays: [{ date: '2026-10-07', name: null }] })
+    const set = rates({ saturday: 150, holiday: 250, holidays: [{ date: '2026-10-07', name: null }] })
     // 8h × $20 at 150% and 250% = $240 + $400
     expect(weekCost(staff, shifts, set)).toBe(640)
   })

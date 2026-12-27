@@ -36,6 +36,13 @@
       "when": 1790847671491,
       "tag": "0004_pay_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798371231819,
+      "tag": "0005_saturday_sunday_rates",
+      "breakpoints": true
     }
   ]
 }

@@ -224,10 +224,10 @@ export function businessName(): string {
   return getDb().select({ name: settings.businessName }).from(settings).get()?.name ?? DEFAULT_BUSINESS_NAME
 }
 
-/** The weekend and public holiday rates, each a percentage of someone's hourly rate. */
+/** The Saturday, Sunday and public holiday rates, each a percentage of someone's hourly rate. */
 export function payRates(): Omit<PayRates, 'holidays'> {
   const rates = getDb()
-    .select({ weekend: settings.weekendRate, holiday: settings.holidayRate })
+    .select({ saturday: settings.saturdayRate, sunday: settings.sundayRate, holiday: settings.holidayRate })
     .from(settings)
     .get()
   return rates ?? { ...DEFAULT_PAY_RATES }

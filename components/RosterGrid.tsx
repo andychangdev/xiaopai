@@ -58,7 +58,7 @@ type Props = {
   publish: PublishState
   /** The ids of the shifts staff don't have yet, amber until they're published */
   unpublished: number[]
-  /** The weekend and holiday rates, and the week's public holidays, for its cost */
+  /** The Saturday, Sunday and holiday rates, and the week's public holidays, for its cost */
   payRates: PayRates
   /** How many shifts the week before has, for Copy previous week */
   previousShifts: number

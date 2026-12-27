@@ -14,7 +14,7 @@ for a single restaurant. Runs locally. Employees never log in.
 | Week | Monday–Sunday, identified by the Monday's date (`2026-10-05`) |
 | Dates | Plain local date/time strings. No timezone maths, no UTC |
 | Breaks | Not modelled. Hours = end − start |
-| Cost | An estimate only: each person's hours at their hourly rate, raised by a weekend and a public holiday percentage |
+| Cost | An estimate only: each person's hours at their hourly rate, raised by a Saturday, a Sunday and a public holiday percentage |
 | Overnight shifts | Not supported. End time must be after start time |
 | Shifts per day | An employee can have more than one (split shifts) |
 | Times | 24-hour throughout — `10:00–18:00`; plain hyphens in the copied text |
@@ -54,11 +54,11 @@ Used to prefill a shift. Times stay editable afterwards. The three real ones:
 | Full day | 10:00–18:00 | 8 |
 | Shopping night | 10:00–21:00 | 11 |
 
-**Settings** — `business_name`, `weekend_rate`, `holiday_rate`, plus `open`
-and `close` per weekday
+**Settings** — `business_name`, `saturday_rate`, `sunday_rate`,
+`holiday_rate`, plus `open` and `close` per weekday
 The name heads every page and the roster text. Trading hours are currently
 10:00–18:00, Thursday to 21:00. Trading hours print on the sheet and
-nothing else. The two rates are percentages of each person's hourly rate,
+nothing else. The three rates are percentages of each person's hourly rate,
 100 until set, and only feed the cost estimate. **Settings holds no closed
 days** — see below.
 
@@ -202,9 +202,9 @@ so the week goes out from where you check its hours and cost.
 
 Once anyone on the week has an hourly rate, each line also shows an estimated
 cost, under an **Est. cost** heading: hours × their rate, to the nearest
-dollar. The Total row adds them up, so it's always the sum of the lines. Saturday and Sunday hours are raised by the
-weekend rate, and a public holiday's by the holiday rate; a holiday at the
-weekend takes whichever is higher. Anyone rostered with no rate shows a dash
+dollar. The Total row adds them up, so it's always the sum of the lines. Saturday hours are raised by the
+Saturday rate, Sunday's by the Sunday rate, and a public holiday's by the
+holiday rate; a holiday at the weekend takes whichever is higher. Anyone rostered with no rate shows a dash
 and is left out of the total, and an info note at the foot names them. Rates
 aren't kept per week, so a past week is costed at today's. Until anyone has a
 rate the panel shows hours only.
@@ -257,7 +257,7 @@ behind links, each cancellable. Clicking a booking still to come opens it in
 the panel, to change its days or reason, or cancel it; shifts on days it
 adds are asked about as when booking. On a phone it's a list, soonest first. Leave is booked there or in the person's panel, and
 the roster can't book any. Settings holds the business
-name, trading hours per weekday — opens, closes — the shift templates, the weekend and public holiday
+name, trading hours per weekday — opens, closes — the shift templates, the Saturday, Sunday and public holiday
 rates, and the public holidays: date and an optional name, each editable in place, past ones greyed. It also exports a backup and checks for a
 new version of the app. Nothing week-specific.
 

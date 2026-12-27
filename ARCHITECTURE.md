@@ -237,7 +237,8 @@ shiftTemplates = sqliteTable('shift_templates', {
 settings = sqliteTable('settings', {       // one row, id 1
   id:           integer().primaryKey(),
   businessName: text().notNull(),
-  weekendRate:  integer().notNull().default(100),   // % of each person's hourly rate
+  saturdayRate: integer().notNull().default(100),   // % of each person's hourly rate
+  sundayRate:   integer().notNull().default(100),
   holidayRate:  integer().notNull().default(100),
 })
 
@@ -332,7 +333,7 @@ lib/
     dates.ts                 week maths, labels, canonicalWeek
     shifts.ts                the Shift type, cells, copying one shift
     hours.ts                 per person, per week, against expected
-    cost.ts                  hourly, weekend and holiday rates, and the week's estimated cost
+    cost.ts                  hourly, Saturday, Sunday and holiday rates, and the week's estimated cost
     warnings.ts              the whole warnings list, overlapping shifts
     availability.ts          the usual weekly pattern
     notAvailable.ts          N/A notes on one week
@@ -422,7 +423,7 @@ formatTime(1260)          // '21:00'
 
 hoursFor(staffId, shifts)                 // 1440 — minutes, so 24h
 weekTotal(shifts)                         // 6540, 109h
-rateOn('2026-10-10', rates)               // 125 — a Saturday, at the weekend rate
+rateOn('2026-10-10', rates)               // 125 — a Saturday, at the Saturday rate
 costFor(staffId, shifts, 3200, rates)     // 1408 — dollars, weekends and holidays raised
 weekCost(staff, shifts, rates)            // 2779 — the sum of each person's, rounded
 rosteredWithoutRate(staff, shifts)        // [Jean] — on the week, but can't be costed
