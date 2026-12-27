@@ -745,8 +745,9 @@ out, and the next click simply opens another window on it.
 
 ### After changing code
 
-`npm start` serves the last build, so a code change needs
-`npm run db:migrate` if there's a new migration, then `npm run build`. The
+For code from GitHub, `npm run latest` does all of this and the dependencies
+too (`scripts/setup.sh`). For your own changes, `npm start` serves the last
+build, so they need `npm run db:migrate` if there's a new migration, then `npm run build`. The
 launcher never builds — that would put a 30-second wait on every open. A
 server already running keeps serving the old build until the next click,
 which stops it and starts one on the new build. A window already open shows
@@ -767,12 +768,12 @@ is a known way to corrupt one. Copy it out on a schedule instead.
 
 ### First run
 
-```bash
-npm install
-npm run db:migrate   # creates xiaopai.db
-npm run db:seed      # starting data
-npm run dev
-```
+`npm run setup` runs `scripts/setup.sh`: `npm ci`, build, migrate, seed if there
+was no database, and the Dock icon if it's missing. It's also what runs after
+every pull, so a laptop never has new code on old dependencies. It uses `npm ci`
+because `npm install` can rewrite `package-lock.json`. It builds before it
+touches the database, so a failed build leaves the data alone, and it copies an
+existing database to `backups/` before migrating it.
 
 An empty database shouldn't look broken. Two parts:
 

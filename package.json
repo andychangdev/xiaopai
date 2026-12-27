@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "scripts/setup.sh",
+    "latest": "git pull --ff-only && npm run setup",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

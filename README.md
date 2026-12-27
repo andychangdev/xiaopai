@@ -7,21 +7,46 @@ time.
 
 ## First run
 
+Install [Node](https://nodejs.org) 20 or later, then:
+
 ```bash
-npm install
-npm run db:migrate   # creates xiaopai.db with every table
-npm run db:seed      # placeholder staff, shift templates, trading hours
-npm run dev          # http://localhost:3000
+git clone https://github.com/andychangdev/xiaopai.git
+cd xiaopai
+npm run setup
 ```
 
-The seed only runs on an empty database, so it can't overwrite real data.
-Name the business on the Settings page; until then it's *Your restaurant*.
+That installs the exact dependencies in `package-lock.json`, builds the app,
+creates `xiaopai.db` and makes [the Dock icon](#the-dock-icon). A new database
+starts with placeholder staff, shift templates and trading hours. Name the
+business on the Settings page; until then it's *Your restaurant*.
+
+**To bring your data from another laptop**, copy its `xiaopai.db` into the
+project folder before `npm run setup`. Each laptop then has its own copy, and
+they don't sync.
+
+## Getting the latest code
+
+```bash
+npm run latest
+```
+
+That pulls, then runs `npm run setup` again, which backs up `xiaopai.db` to
+`backups/` before updating it. Stop `npm run dev` first. Then click the Dock
+icon.
+
+Don't use `npm install` or `npm update` for this: they can change
+`package-lock.json`, which puts laptops out of step and can block the next
+pull. If that's happened, run
+`git checkout package-lock.json` and try again. `npm install <package>` is only
+for adding a dependency.
 
 ## Scripts
 
 | | |
 |---|---|
-| `npm run dev` | Development server with hot reload |
+| `npm run setup` | Dependencies, build, database and Dock icon, for the code that's here |
+| `npm run latest` | Pull the latest code, then set it up |
+| `npm run dev` | Development server with hot reload, on http://localhost:3000 |
 | `npm run build` / `npm start` | Production build, then serve it |
 | `npm test` | Vitest, for the rules in `lib/roster/` |
 | `npm run typecheck` | TypeScript, no output |
@@ -40,22 +65,17 @@ production server on port 3210 if it isn't already up, then opens it in a
 Chrome window with no address bar or tabs. The server only listens on this
 machine, since the app has no login.
 
-```bash
-npm run build                    # the icon serves the last build
-scripts/launcher/make-app.sh     # builds ~/Applications/Roster.app
-```
-
-Drag `Roster.app` from `~/Applications` to the Dock. The first click asks
-to let Roster access the folder the project is in, such as Documents. Allow
-it, as that's where the server runs; if it's ever refused, turn Roster on
+`npm run setup` makes it if it isn't there. Drag `Roster.app` from
+`~/Applications` to the Dock. The first click asks to let Roster access the
+folder the project is in, such as Documents. Allow it, as that's where the server runs; if it's ever refused, turn Roster on
 under System Settings → Privacy & Security → Files & Folders. The app runs
-`scripts/launcher/run` from the project, so run `make-app.sh` again only if
-the project folder moves, which may ask again.
+`scripts/launcher/run` from the project, so run `scripts/launcher/make-app.sh`
+again only if the project folder moves, which may ask again.
 
-**After changing code**, run `npm run db:migrate` if there's a new migration,
-then `npm run build`. The icon never builds, as that would put a 30-second
-wait on every open. A server that's already running keeps serving the old
-build until the next click, which stops it and starts one on the new build.
+**After changing code yourself**, run `npm run db:migrate` if there's a new
+migration, then `npm run build`. The icon never builds, as that would put a
+30-second wait on every open. A server that's already
+running keeps serving the old build until the next click, which stops it and starts one on the new build.
 A window already open shows the new build once you reload it.
 
 Closing the window leaves the server running until you log out. The icon
