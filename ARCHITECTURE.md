@@ -725,10 +725,10 @@ icon. Everything it uses ships with macOS.
 
 ### The icon
 
-`make-icon.py` draws it — seven day columns, three staff rows, filled where
-someone is on, and the second column bare because Tuesday is shut. It's the
-roster grid, which is the whole app. The same image is `app/icon.png`, the
-browser tab's icon.
+`make-icon.py` draws it — a staff list: three people on a card, each with a
+shift, in the app's jade and amber. It's a few large shapes, so it still reads
+at the size of a browser tab. The same image is `app/icon.png`, the browser
+tab's icon.
 
 It's **standard library Python**: a rounded-rect signed-distance function for
 antialiasing and a hand-rolled PNG encoder over `zlib`. No Pillow, nothing
@@ -738,8 +738,9 @@ sizes macOS wants with `sips` and packs them with `iconutil`.
 The art is 824×824 inside a 1024 canvas, which is the proportion Apple uses, so
 it sits at the same visual size as everything else in the Dock.
 
-Change the colour or the pattern in `make-icon.py` and re-run `make-app.sh`,
-which redraws the icon whenever the script is newer than it.
+Change the colours or the rows in `make-icon.py` and re-run `make-app.sh`,
+which redraws the icon whenever the script is newer than it, then copy
+`icon.png` to `app/`.
 
 ### What this costs you
 
