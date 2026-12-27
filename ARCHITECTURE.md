@@ -673,16 +673,23 @@ scripts/launcher/
 
 [`run`](scripts/launcher/run) finds the project from its own path, then:
 
-1. **A stale server goes.** If one answers but `.next/BUILD_ID` isn't the build
+1. **Offer newer code.** It runs `git fetch`, for five seconds at most. If
+   GitHub is ahead and this laptop has no edits or commits of its own, it asks:
+   Update runs `git merge --ff-only` and `scripts/setup.sh`, logging to
+   `/tmp/xiaopai-update.log`; Later opens what's there. Offline, it just opens.
+   `setup.sh` keeps a `.setup-unfinished` file until it's done, so after a
+   failed update the next click offers to try again. The file holds its process
+   id, so a click during an update says so rather than starting another.
+2. **A stale server goes.** If one answers but `.next/BUILD_ID` isn't the build
    it started on (noted in `/tmp/xiaopai.build`), it's stopped.
-2. **No server, so start one.** It adds Homebrew and nvm to `PATH`, since an app
-   opened from the Dock gets only the system's and `npm` wouldn't be found. It
-   unsets `XIAOPAI_DB`, so it's always the project's own `xiaopai.db`, then
-   runs `npm start -- -H 127.0.0.1` in the background, logging to
+3. **No server, so start one.** Homebrew and nvm are already added to `PATH`,
+   since an app opened from the Dock gets only the system's and `npm` wouldn't
+   be found. It unsets `XIAOPAI_DB`, so it's always the project's own
+   `xiaopai.db`, then runs `npm start -- -H 127.0.0.1` in the background, logging to
    `/tmp/xiaopai.log`, and waits up to ten seconds.
-3. **If it doesn't come up, it says so.** A macOS alert gives the reason and
+4. **If it doesn't come up, it says so.** A macOS alert gives the reason and
    points at the log, so the icon never seems to do nothing.
-4. **Open the window.** `open -n -a "Google Chrome" --args --app=…`, or the
+5. **Open the window.** `open -n -a "Google Chrome" --args --app=…`, or the
    default browser without Chrome.
 
 "Is it up" asks for `/icon.png` rather than a page, since pages read the
@@ -745,10 +752,11 @@ out, and the next click simply opens another window on it.
 
 ### After changing code
 
-For code from GitHub, `npm run latest` does all of this and the dependencies
-too (`scripts/setup.sh`). For your own changes, `npm start` serves the last
-build, so they need `npm run db:migrate` if there's a new migration, then `npm run build`. The
-launcher never builds — that would put a 30-second wait on every open. A
+For code from GitHub, accepting the icon's update or running `npm run latest`
+does all of this and the dependencies too (`scripts/setup.sh`). For your own
+changes, `npm start` serves the last build, so they need `npm run db:migrate`
+if there's a new migration, then `npm run build`. The launcher only builds when
+you accept an update, as building every time would make every open slow. A
 server already running keeps serving the old build until the next click,
 which stops it and starts one on the new build. A window already open shows
 the new build once you reload it.

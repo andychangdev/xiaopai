@@ -4,6 +4,7 @@
 # never changes the locked versions or replaces an existing database.
 set -e
 cd "$(dirname "$0")/.."
+echo $$ >.setup-unfinished # the Dock icon offers to try again while this is here
 unset XIAOPAI_DB # the Dock icon only ever uses the project's own xiaopai.db
 
 # The Dock icon's server: old code fails on a migrated database. The next
@@ -25,4 +26,5 @@ else
 fi
 
 [ -d "$HOME/Applications/Roster.app" ] || scripts/launcher/make-app.sh
+rm .setup-unfinished
 echo "Ready. Open Roster from ~/Applications or the Dock."

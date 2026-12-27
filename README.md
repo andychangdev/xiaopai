@@ -26,17 +26,21 @@ they don't sync.
 
 ## Getting the latest code
 
+Click the Dock icon. If GitHub has newer code, it offers to update, which
+takes about a minute, or to open the version you have. It doesn't update a
+laptop with edits or commits of its own. By hand, it's:
+
 ```bash
 npm run latest
 ```
 
 That pulls, then runs `npm run setup` again, which backs up `xiaopai.db` to
-`backups/` before updating it. Stop `npm run dev` first. Then click the Dock
-icon.
+`backups/` before updating it. Stop `npm run dev` before updating. If an
+update fails partway, the next click offers to try again.
 
 Don't use `npm install` or `npm update` for this: they can change
 `package-lock.json`, which puts laptops out of step and can block the next
-pull. If that's happened, run
+pull or stop the icon offering one. If that's happened, run
 `git checkout package-lock.json` and try again. `npm install <package>` is only
 for adding a dependency.
 
@@ -73,8 +77,8 @@ under System Settings → Privacy & Security → Files & Folders. The app runs
 again only if the project folder moves, which may ask again.
 
 **After changing code yourself**, run `npm run db:migrate` if there's a new
-migration, then `npm run build`. The icon never builds, as that would put a
-30-second wait on every open. A server that's already
+migration, then `npm run build`. The icon only builds when you accept an update,
+as building every time would make every open slow. A server that's already
 running keeps serving the old build until the next click, which stops it and starts one on the new build.
 A window already open shows the new build once you reload it.
 

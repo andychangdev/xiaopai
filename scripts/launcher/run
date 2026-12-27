@@ -1,14 +1,17 @@
 #!/bin/bash
-# What the Dock icon does: start the production server if it isn't up, wait
-# for it, then open the app in a Chrome window with no address bar or tabs.
-# It never builds: after changing code, run `npm run build` (see README), and
-# the next click swaps the running server for one on the new build.
+# What the Dock icon does: offer newer code if GitHub has any, start the
+# production server if it isn't up, wait for it, then open the app in a Chrome
+# window with no address bar or tabs.
+# It only builds when you accept an update: after changing code yourself, run
+# `npm run build` (see README), and the next click swaps the running server for
+# one on the new build.
 # Roster.app runs this file where it is, so it finds the project from here.
 
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 PORT=3210
 URL="http://localhost:$PORT"
 LOG=/tmp/xiaopai.log
+UPDATE_LOG=/tmp/xiaopai-update.log
 BUILD="$APP_DIR/.next/BUILD_ID"
 # The build the running server loaded, noted when it starts
 SERVED=/tmp/xiaopai.build
@@ -19,9 +22,62 @@ fail() {
   exit 1
 }
 
+# Title, message, yes button, no button. True if it's yes
+ask() {
+  [ "$(osascript -e 'on run argv' -e 'button returned of (display alert (item 1 of argv) message (item 2 of argv) buttons {item 4 of argv, item 3 of argv} default button 2)' -e 'end run' "$@")" = "$3" ]
+}
+
+# 0 when GitHub has commits this laptop doesn't, 1 when it has none, 2 when it
+# can't be reached, and 3 with edits or commits of this laptop's own, so an
+# update never gets in the way of work here.
+newer() {
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || return 3
+  git fetch -q </dev/null >/dev/null 2>&1 &
+  local fetch=$! ahead behind
+  for _ in $(seq 1 20); do # up to 5s, so a bad connection can't hold up the app
+    kill -0 "$fetch" 2>/dev/null || break
+    sleep 0.25
+  done
+  kill "$fetch" 2>/dev/null
+  wait "$fetch" 2>/dev/null || return 2
+  read -r ahead behind < <(git rev-list --left-right --count 'HEAD...@{u}' 2>/dev/null)
+  [ "$ahead" = 0 ] || return 3
+  [ "$behind" != 0 ]
+}
+
+# setup.sh is running now, rather than having stopped partway
+updating() { ps -o command= -p "$(cat .setup-unfinished 2>/dev/null)" 2>/dev/null | grep -q setup.sh; }
+
+# Runs the command given, with a note on screen while it does
+update() {
+  osascript -e 'display dialog "Updating Roster. This takes about a minute, and it opens when it’s done." with title "Roster" buttons {"Hide"} giving up after 600' >/dev/null 2>&1 &
+  local note=$!
+  "$@" >"$UPDATE_LOG" 2>&1
+  local status=$?
+  kill "$note" 2>/dev/null
+  [ $status = 0 ] || fail "Roster didn’t update" "Your roster data is safe. Check the internet connection, then click the icon to try again. The update’s log is $UPDATE_LOG."
+}
+pull_and_setup() { git merge -q --ff-only '@{u}' && scripts/setup.sh; }
+
 # Anything answering at all. The icon, not a page, as pages read the database
 up() { curl -s -o /dev/null --max-time 1 "$URL/icon.png"; }
 listening() { lsof -ti "tcp:$PORT" -sTCP:LISTEN; }
+
+cd "$APP_DIR" || fail "Roster didn’t start" "It couldn’t open $APP_DIR."
+# Opened from Finder or the Dock, PATH is only the system's: no Homebrew, no nvm
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+
+updating && fail "Roster is updating" "It opens by itself when it’s done, in about a minute."
+
+# setup.sh leaves this file until it finishes
+if [ -f .setup-unfinished ]; then
+  ask "The last update didn’t finish" "Roster may not open until it does. This needs the internet and takes about a minute." "Try again" "Open anyway" &&
+    update scripts/setup.sh
+elif newer; then
+  ask "A new version of Roster is ready" "Updating takes about a minute. Your data is backed up first." "Update" "Later" &&
+    update pull_and_setup
+fi
 
 # Built again since it started, so it's serving old code: stop it, and it
 # starts again below. One started some other way has no note, so goes too.
@@ -34,10 +90,6 @@ if up && [ -f "$BUILD" ] && ! cmp -s "$BUILD" "$SERVED"; then
 fi
 
 if ! up; then
-  cd "$APP_DIR" || fail "Roster didn’t start" "It couldn’t open $APP_DIR."
-  # Opened from Finder or the Dock, PATH is only the system's: no Homebrew, no nvm
-  export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-  [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
   # The real thing, so the project's own xiaopai.db whatever a terminal has
   # exported, and only this machine can reach it: there's no login
   unset XIAOPAI_DB
