@@ -740,7 +740,9 @@ it sits at the same visual size as everything else in the Dock.
 
 Change the colours or the rows in `make-icon.py` and re-run `make-app.sh`,
 which redraws the icon whenever the script is newer than it, then copy
-`icon.png` to `app/`.
+`icon.png` to `app/`. On another laptop, `npm run setup` in a terminal remakes
+`Roster.app` when its icon has changed. An update from the icon itself doesn't,
+as macOS may ask for folder access again in the middle of it.
 
 ### What this costs you
 

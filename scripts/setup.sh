@@ -25,6 +25,12 @@ else
   npm run db:seed
 fi
 
-[ -d "$HOME/Applications/Roster.app" ] || scripts/launcher/make-app.sh
+# Made if it's missing, or if its icon has changed. That second one only from a
+# terminal: remaking it can have macOS ask for folder access again, which could
+# stop an update that Roster.app itself is running.
+APP="$HOME/Applications/Roster.app"
+if [ ! -d "$APP" ] || { [ -t 1 ] && ! cmp -s scripts/launcher/icon.icns "$APP/Contents/Resources/applet.icns"; }; then
+  scripts/launcher/make-app.sh
+fi
 rm .setup-unfinished
 echo "Ready. Open Roster from ~/Applications or the Dock."
