@@ -319,6 +319,7 @@ app/
   roster/[week]/page.tsx     the grid — the whole app, really
   share/page.tsx             redirects to the week / would open
   share/[week]/page.tsx      Share roster: the plain-text roster + Copy
+  insights/page.tsx          what someone is paid between two dates
   history/page.tsx           every week, newest first
   staff/page.tsx             people, availability, booked leave
   settings/page.tsx          business name, trading hours, templates, backup, updates
@@ -334,6 +335,7 @@ lib/
     shifts.ts                the Shift type, cells, copying one shift
     hours.ts                 per person, per week, against expected
     cost.ts                  hourly, Saturday, Sunday and holiday rates, and the week's estimated cost
+    insights.ts              Insights' dates, and someone's pay laid out like a payslip
     warnings.ts              the whole warnings list, overlapping shifts
     availability.ts          the usual weekly pattern
     notAvailable.ts          N/A notes on one week
@@ -394,9 +396,9 @@ week: bookmarkable, back button works, one route renders the grid instead of
 two. `/roster` and `/share` on their own land the same way.
 
 Navigation is a sidebar down the left of every page: the business's initial
-and name at its head, then Roster, History and Staff, with Settings at its
+and name at its head, then Insights, Roster, History and Staff, with Settings at its
 foot. On a phone (under Tailwind's `sm`) it becomes a bar fixed along the
-bottom with the same four, and pages leave `--bottom-bar` clear at their
+bottom with the same five, and pages leave `--bottom-bar` clear at their
 foot. No home page, because the roster *is* home. Share roster isn't in the
 sidebar: it opens from the foot of the Week summary, next to Publish, and
 counts as Roster while it's open.
@@ -407,6 +409,10 @@ The sidebar is 72px, so the Week summary sits beside the grid only from
 History is a page of its own, so the week you have open travels with it as
 `/history?week=2026-10-05`: the sidebar adds it when you leave a grid or
 Share roster, and Roster takes you back to that week rather than to `/`.
+
+Insights names who and when the same way,
+`/insights?person=3&from=2026-10-05&to=2026-10-11`. Anything missing or off its
+calendar falls back to the first person and this week, without a redirect.
 
 ---
 

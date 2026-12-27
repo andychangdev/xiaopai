@@ -86,14 +86,21 @@ export function holidayTakenError(date: IsoDate): string {
 }
 
 /**
- * What an hour on this date costs, as a percentage of someone's rate: the
- * highest that applies, so a public holiday on a Sunday costs whichever of
- * the two is more.
+ * Which of the rates in Settings a date is paid at, or null for the usual:
+ * the highest that applies, so a public holiday on a Sunday is paid as
+ * whichever of the two is more, and as a holiday when they're the same.
  */
-export function rateOn(date: IsoDate, rates: PayRates): Percent {
-  const holiday = rates.holidays.some((h) => h.date === date)
+export function rateDayOn(date: IsoDate, rates: PayRates): RateDay | null {
   const weekday = weekdayIndex(date)
-  return Math.max(holiday ? rates.holiday : 100, weekday === 5 ? rates.saturday : weekday === 6 ? rates.sunday : 100)
+  const weekend = weekday === 5 ? 'saturday' : weekday === 6 ? 'sunday' : null
+  const holiday = rates.holidays.some((h) => h.date === date)
+  return holiday && (!weekend || rates.holiday >= rates[weekend]) ? 'holiday' : weekend
+}
+
+/** What an hour on this date costs, as a percentage of someone's rate. */
+export function rateOn(date: IsoDate, rates: PayRates): Percent {
+  const day = rateDayOn(date, rates)
+  return day ? rates[day] : 100
 }
 
 /** What one person's week costs at their rate, to the nearest dollar. Null for someone with no rate. */

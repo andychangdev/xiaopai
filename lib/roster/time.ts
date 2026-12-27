@@ -23,9 +23,14 @@ export function formatRange(start: Minutes, end: Minutes): string {
   return `${formatTime(start)}–${formatTime(end)}`
 }
 
+/** A length of time in hours, to two places: 8, 7.5. */
+export function hoursIn(t: Minutes): number {
+  return Math.round((t / 60) * 100) / 100
+}
+
 /** A length of time in hours: '8h', '7.5h'. */
 export function formatHours(t: Minutes): string {
-  return `${Math.round((t / 60) * 100) / 100}h`
+  return `${hoursIn(t)}h`
 }
 
 const PICK_FROM: Minutes = 7 * 60

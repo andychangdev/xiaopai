@@ -3,8 +3,9 @@
 /* Warm paper and jade, as Tailwind theme variables: bg-surface,
    border-line, text-accent and so on. Primary is the deep jade of the
    main buttons. Accent, warn and crit are bright, for fills and lines;
-   each -deep is the same hue dark enough to read as text. Always light,
-   whatever the system setting. */
+   each -deep is the same hue dark enough to read as text. Band is the
+   Insights header, and band-ink its quieter text. Always light, whatever
+   the system setting. */
 @theme {
   --color-canvas: #f4efe6;
   --color-surface: #fcfaf5;
@@ -23,6 +24,8 @@
   --color-primary: #109663;
   --color-primary-2: #008653;
   --color-primary-ink: #fff;
+  --color-band: #07573a;
+  --color-band-ink: #bfe3cf;
   --color-warn: #e88a00;
   --color-warn-deep: #9c5700;
   --color-warn-bg: #fdefcf;

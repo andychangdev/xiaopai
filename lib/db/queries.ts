@@ -1,11 +1,12 @@
 import 'server-only'
-import { and, asc, count, eq, gte, inArray, is, lte } from 'drizzle-orm'
+import { and, asc, count, eq, gte, inArray, is, lte, max, min } from 'drizzle-orm'
 import { SQLiteTable, getTableConfig } from 'drizzle-orm/sqlite-core'
 import { today } from '@/lib/clock'
 import { ALL_OPEN } from '@/lib/roster/closed'
 import { DEFAULT_PAY_RATES, type PayRates } from '@/lib/roster/cost'
 import { addDays, mondayOf, type IsoDate } from '@/lib/roster/dates'
 import { historyRows } from '@/lib/roster/history'
+import type { DateRange } from '@/lib/roster/insights'
 import { landingWeek, needsPublishing, publishState } from '@/lib/roster/publish'
 import { rosterDays } from '@/lib/roster/rosterText'
 import type { Shift } from '@/lib/roster/shifts'
@@ -129,6 +130,30 @@ export function history(open: IsoDate) {
   return historyRows({ open, weeks: weeksWithState() })
 }
 
+/** The dates of the first and last shifts there are, or nulls before there are any. */
+export function shiftSpan() {
+  return getDb().select({ first: min(shifts.date), last: max(shifts.date) }).from(shifts).get()!
+}
+
+/**
+ * Whose pay Insights can show between two dates, everyone active and anyone
+ * with shifts then, and the shifts of the one picked. That's the first of
+ * them until someone is, and whoever is picked stays listed as the dates
+ * change. No person at all means there's no one on the Staff page to show.
+ */
+export function insights({ from, to }: DateRange, picked: number) {
+  const db = getDb()
+  const during = db
+    .select(shiftColumns)
+    .from(shifts)
+    .where(and(gte(shifts.date, from), lte(shifts.date, to)))
+    .orderBy(asc(shifts.date), asc(shifts.start))
+    .all()
+  const people = rosterRows(db.select(staffColumns).from(staff).all(), [...during, { staffId: picked }])
+  const person = people.find((p) => p.id === picked) ?? people.at(0)
+  return { people, person, shifts: during.filter((s) => s.staffId === person?.id) }
+}
+
 /** Every booking with at least one day in the week, whoever it's for. */
 export function leaveDuring(week: IsoDate) {
   return getDb()
@@ -233,12 +258,12 @@ export function payRates(): Omit<PayRates, 'holidays'> {
   return rates ?? { ...DEFAULT_PAY_RATES }
 }
 
-/** The pay rates, with the public holidays in a week, for its cost. */
-export function payRatesFor(week: IsoDate): PayRates {
+/** The pay rates, with the public holidays between two dates, or in a week named by its Monday. */
+export function payRatesFor(from: IsoDate, to = addDays(from, 6)): PayRates {
   const during = getDb()
     .select({ date: holidays.date, name: holidays.name })
     .from(holidays)
-    .where(and(gte(holidays.date, week), lte(holidays.date, addDays(week, 6))))
+    .where(and(gte(holidays.date, from), lte(holidays.date, to)))
     .orderBy(asc(holidays.date))
     .all()
   return { ...payRates(), holidays: during }

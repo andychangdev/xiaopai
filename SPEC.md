@@ -261,6 +261,24 @@ name, trading hours per weekday — opens, closes — the shift templates, the S
 rates, and the public holidays: date and an optional name, each editable in place, past ones greyed. It also exports a backup and checks for a
 new version of the app. Nothing week-specific.
 
+### Insights
+
+What one person is paid between two dates, first in the menu, though the app
+still opens on the roster. It opens on the first person and this week. A band
+across the top holds the names, the dates and the total; under it a payslip has
+a line each for weekdays, Saturdays, Sundays and public holidays, hours × rate =
+amount, whether or not there are hours on it, beside the shifts it comes from.
+
+‹ and › move by as many days as are showing. The dates open a calendar that
+scrolls through the months, a year either side of today and on to the first and
+last shifts: drag across the days, press the first then the last, or press a
+week's number for that week.
+
+It's the same **estimate** as the Week summary's, before tax and super, so a
+week's total here is that person's cost there. Someone with no rate shows their
+hours and a dash. Anyone inactive is listed while the dates have shifts of
+theirs.
+
 ### History
 
 Every week with shifts on it, newest first: the date range, draft or

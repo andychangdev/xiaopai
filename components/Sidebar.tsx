@@ -5,12 +5,13 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useLayoutEffect, useRef } from 'react'
 import { isMonday } from '@/lib/roster/dates'
-import { CalendarIcon, GearIcon, HistoryIcon, PeopleIcon } from './Icons'
+import { BarsIcon, CalendarIcon, GearIcon, HistoryIcon, PeopleIcon } from './Icons'
 
 // `/` redirects to the right week, so Roster points there, and is the way
 // back to it from any other page. Share roster is the roster's own page,
 // opened from the Week summary, so it counts as Roster.
 const PAGES = [
+  { label: 'Insights', sections: ['/insights'], href: '/insights', icon: <BarsIcon /> },
   { label: 'Roster', sections: ['/roster', '/share'], href: '/', icon: <CalendarIcon /> },
   { label: 'History', sections: ['/history'], href: '/history', icon: <HistoryIcon /> },
   { label: 'Staff', sections: ['/staff'], href: '/staff', icon: <PeopleIcon /> },
@@ -34,7 +35,7 @@ function carryingOpenWeek(href: string, pathname: string, search: URLSearchParam
 /**
  * The way round the app: a rail down the left, with the business at its head
  * and Settings at its foot. On a phone it's a bar along the bottom with the
- * same four. The page you're on has the highlight, which slides across to
+ * same five. The page you're on has the highlight, which slides across to
  * the next one you go to.
  */
 export function Sidebar({ businessName, initial }: { businessName: string; initial: string }) {

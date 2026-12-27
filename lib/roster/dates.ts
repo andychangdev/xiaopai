@@ -113,12 +113,30 @@ export function weekRange(monday: IsoDate): string {
   return `${shortDate(monday)} – ${shortDate(addDays(monday, 6))}`
 }
 
+/** 'October 2026' */
+export function monthTitle(date: IsoDate): string {
+  return `${MONTHS_FULL[toUtc(date).getUTCMonth()]} ${date.slice(0, 4)}`
+}
+
+/** The 1st of the month `n` on from a date's: 0 for its own, negative for an earlier one. */
+export function monthStart(date: IsoDate, n = 0): IsoDate {
+  const t = toUtc(date)
+  return fromUtc(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + n, 1)))
+}
+
+/**
+ * '5 – 11 October 2026', '28 Sep – 4 Oct 2026' when it crosses a month, or
+ * 'Mon 5 October 2026' for a single day.
+ */
+export function rangeTitle(from: IsoDate, to: IsoDate): string {
+  const day = toUtc(from).getUTCDate()
+  if (from === to) return `${dayName(from)} ${day} ${monthTitle(from)}`
+  if (from.slice(0, 4) !== to.slice(0, 4)) return `${fullDate(from)} – ${fullDate(to)}`
+  if (from.slice(0, 7) !== to.slice(0, 7)) return `${shortDate(from)} – ${fullDate(to)}`
+  return `${day} – ${toUtc(to).getUTCDate()} ${monthTitle(to)}`
+}
+
 /** '5 – 11 October 2026', or '28 Sep – 4 Oct 2026' when the week crosses a month. */
 export function weekTitle(monday: IsoDate): string {
-  const sunday = addDays(monday, 6)
-  const [a, b] = [toUtc(monday), toUtc(sunday)]
-  const [ay, by] = [a.getUTCFullYear(), b.getUTCFullYear()]
-  if (ay !== by) return `${shortDate(monday)} ${ay} – ${shortDate(sunday)} ${by}`
-  if (a.getUTCMonth() !== b.getUTCMonth()) return `${shortDate(monday)} – ${shortDate(sunday)} ${by}`
-  return `${a.getUTCDate()} – ${b.getUTCDate()} ${MONTHS_FULL[b.getUTCMonth()]} ${by}`
+  return rangeTitle(monday, addDays(monday, 6))
 }

@@ -17,6 +17,9 @@ import {
   weekNumber,
   weekTitle,
   weekdayIndex,
+  monthStart,
+  monthTitle,
+  rangeTitle,
 } from './dates'
 
 describe('parseIsoDate', () => {
@@ -221,6 +224,33 @@ describe('weekRange', () => {
   it('names the first and last day', () => {
     expect(weekRange('2026-10-05')).toBe('5 Oct – 11 Oct')
     expect(weekRange('2026-09-28')).toBe('28 Sep – 4 Oct')
+  })
+})
+
+describe('rangeTitle', () => {
+  it('names a single day with its weekday', () => {
+    expect(rangeTitle('2026-10-14', '2026-10-14')).toBe('Wed 14 October 2026')
+  })
+
+  it('names the month once, both months, or both years', () => {
+    expect(rangeTitle('2026-10-01', '2026-10-31')).toBe('1 – 31 October 2026')
+    expect(rangeTitle('2026-07-27', '2026-11-29')).toBe('27 Jul – 29 Nov 2026')
+    expect(rangeTitle('2026-12-01', '2027-12-31')).toBe('1 Dec 2026 – 31 Dec 2027')
+  })
+})
+
+describe('monthStart', () => {
+  it('is the 1st, of this month or one either side, across years', () => {
+    expect(monthStart('2026-10-14')).toBe('2026-10-01')
+    expect(monthStart('2026-10-31', 1)).toBe('2026-11-01')
+    expect(monthStart('2026-12-31', 1)).toBe('2027-01-01')
+    expect(monthStart('2026-01-31', -12)).toBe('2025-01-01')
+  })
+})
+
+describe('monthTitle', () => {
+  it('is the month in full, with its year', () => {
+    expect(monthTitle('2026-10-14')).toBe('October 2026')
   })
 })
 

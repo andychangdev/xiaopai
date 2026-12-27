@@ -64,6 +64,15 @@ export function GripIcon() {
 
 // The sidebar's, a size up, as each sits over a label
 
+/** Three bars, for insights. */
+export function BarsIcon() {
+  return (
+    <Icon size={18}>
+      <path d="M2.5 13.5h11M4.5 11V8M8 11V3.5M11.5 11V6" />
+    </Icon>
+  )
+}
+
 /** A page of the calendar, for the roster. */
 export function CalendarIcon() {
   return (
