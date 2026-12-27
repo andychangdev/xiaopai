@@ -34,7 +34,7 @@ export function CheckForUpdates() {
     if (!yes) return
 
     setBusy(true) // and it stays set: this server is on its way out
-    setStatus("Updating. The roster opens in a new window when it's done, so you can close this one.")
+    setStatus("Updating. The roster opens again by itself when it's done.")
     const { error } = await updateApp().catch(() => ({ error: NO_ANSWER }))
     if (error) {
       setBusy(false)

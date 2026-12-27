@@ -67,8 +67,9 @@ it can't be imported.
 
 Once it's in real use, one click starts the app: the icon starts the
 production server on port 3210 if it isn't already up, then opens it in a
-Chrome window with no address bar or tabs. The server only listens on this
-machine, since the app has no login.
+Chrome window with no address bar or tabs. If it's already open, the click
+brings that window back instead. The server only listens on this machine,
+since the app has no login.
 
 `npm run setup` makes it if it isn't there. Drag `Roster.app` from
 `~/Applications` to the Dock. The first click asks to let Roster access the
@@ -77,11 +78,15 @@ under System Settings → Privacy & Security → Files & Folders. The app runs
 `scripts/launcher/run` from the project, so run `scripts/launcher/make-app.sh`
 again only if the project folder moves, which may ask again.
 
+It also asks to let Roster control Google Chrome, which is how it finds the
+window that's already open. If that's refused, every click opens a new window;
+turn it on under System Settings → Privacy & Security → Automation.
+
 **After changing code yourself**, run `npm run db:migrate` if there's a new
 migration, then `npm run build`. The icon only builds when you accept an update,
 as building every time would make every open slow. A server that's already
 running keeps serving the old build until the next click, which stops it and starts one on the new build.
-A window already open shows the new build once you reload it.
+That click reloads a window that's already open.
 
 Closing the window leaves the server running until you log out. The icon
 always uses the project's own `xiaopai.db`, even if `XIAOPAI_DB` is exported.

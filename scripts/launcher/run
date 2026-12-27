@@ -1,7 +1,8 @@
 #!/bin/bash
 # What the Dock icon does: offer newer code if GitHub has any, start the
-# production server if it isn't up, wait for it, then open the app in a Chrome
-# window with no address bar or tabs.
+# production server if it isn't up, wait for it, then bring back the window
+# that's already open, or open the app in a Chrome window with no address bar
+# or tabs.
 # It only builds when you accept an update: after changing code yourself, run
 # `npm run build` (see README), and the next click swaps the running server for
 # one on the new build.
@@ -65,6 +66,32 @@ pull_and_setup() { git merge -q --ff-only '@{u}' && scripts/setup.sh; }
 up() { curl -s -o /dev/null --max-time 1 "$URL/icon.png"; }
 listening() { lsof -ti "tcp:$PORT" -sTCP:LISTEN; }
 
+# Brings the app's open window or tab to the front, reloading it if this click
+# started the server, as the page is from the old one. False if there isn't one,
+# or macOS wasn't allowed to let Roster control Chrome. pgrep, because asking
+# Chrome anything would start it.
+show() {
+  pgrep -xq "Google Chrome" && osascript - "$URL/" "$started" >/dev/null 2>&1 <<'EOF'
+on run argv
+  tell application "Google Chrome"
+    repeat with w in (get windows)
+      repeat with i from 1 to count tabs of w
+        if URL of tab i of w starts with (item 1 of argv) then
+          if item 2 of argv is not "" then reload tab i of w
+          set active tab index of w to i
+          set minimized of w to false
+          set index of w to 1
+          activate
+          return
+        end if
+      end repeat
+    end repeat
+  end tell
+  error "not open"
+end run
+EOF
+}
+
 cd "$APP_DIR" || fail "Roster didn’t start" "It couldn’t open $APP_DIR."
 # Opened from Finder or the Dock, PATH is only the system's: no Homebrew, no nvm
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -98,7 +125,9 @@ if up && [ -f "$BUILD" ] && ! cmp -s "$BUILD" "$SERVED"; then
   done
 fi
 
+started=
 if ! up; then
+  started=1
   # The real thing, so the project's own xiaopai.db whatever a terminal has
   # exported, and only this machine can reach it: there's no login
   unset XIAOPAI_DB
@@ -117,6 +146,8 @@ if ! up; then
     fail "Roster didn’t start" "The server stopped. Its log is $LOG. If it can’t find a production build, run npm run build in $APP_DIR."
   fi
 fi
+
+show && exit
 
 # -n, so the flags reach Chrome even when it's already open; without Chrome,
 # the default browser

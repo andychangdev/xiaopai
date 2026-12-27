@@ -657,8 +657,8 @@ publishing is that.
 
 **In real use**, the server starts when you want the app and not before. One
 Dock icon boots the production server on `127.0.0.1:3210` if it isn't up,
-waits for it, then opens a Chrome window with no address bar or tabs, so it
-reads as an app rather than a browser.
+waits for it, then opens a Chrome window with no address bar or tabs, or brings
+back the one that's open, so it reads as an app rather than a browser.
 
 ```
 scripts/launcher/
@@ -690,8 +690,11 @@ scripts/launcher/
    `/tmp/xiaopai.log`, and waits up to ten seconds.
 4. **If it doesn't come up, it says so.** A macOS alert gives the reason and
    points at the log, so the icon never seems to do nothing.
-5. **Open the window.** `open -n -a "Google Chrome" --args --app=…`, or the
-   default browser without Chrome.
+5. **Show the window.** If Chrome already has the app open, in a window or a
+   tab, AppleScript brings it to the front, and reloads it if step 3 started the
+   server. macOS asks once to let Roster control Chrome. Otherwise, or if that's
+   refused, `open -n -a "Google Chrome" --args --app=…`, or the default browser
+   without Chrome.
 
 "Is it up" asks for `/icon.png` rather than a page, since pages read the
 database.
