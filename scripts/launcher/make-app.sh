@@ -28,8 +28,10 @@ on error errorMessage number status
 	if status is not 1 then display alert "Roster didn’t start" message errorMessage
 end try
 EOF
-/usr/libexec/PlistBuddy -c "Merge Info.plist" -c "Delete :CFBundleIconName" "$APP/Contents/Info.plist"
-rm "$APP/Contents/Resources/Assets.car" # its icon would win over ours
+/usr/libexec/PlistBuddy -c "Merge Info.plist" "$APP/Contents/Info.plist"
+# Newer macOS adds an icon of its own, which would win over ours. Older doesn't
+/usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$APP/Contents/Info.plist" >/dev/null 2>&1 || true
+rm -f "$APP/Contents/Resources/Assets.car"
 cp icon.icns "$APP/Contents/Resources/applet.icns"
 codesign --force --sign - "$APP" # the changes above break osacompile's signature
 touch "$APP"                     # so Finder and the Dock notice a rebuilt icon
